@@ -93,7 +93,7 @@ This repository is for educational purposes only. Feel free to use and modify th
 
 Ejecuta cada bloque desde la raíz del repositorio. El cliente y el servidor tienen dependencias independientes: Vue/Vite solo van en `juego/client/`; Express/Mongoose solo van en `juego/server/`.
 
-En la estructura actual, los archivos `package.json` y `package-lock.json` de ambas carpetas son placeholders vacíos. Los pasos de inicialización siguientes se hacen una sola vez para reemplazarlos por manifiestos válidos. Si esos archivos ya tienen contenido válido, omite `rm` y `npm init -y` y ejecuta solo las instalaciones.
+El manifiesto del cliente todavía es un placeholder vacío y debe inicializarse una sola vez. El manifiesto del servidor ya está configurado; no lo borres ni vuelvas a inicializar.
 
 ## Cliente Vue
 
@@ -105,24 +105,11 @@ npm install vue vue-router axios
 npm install -D vite @vitejs/plugin-vue
 ```
 
-## Servidor Express
-
-El backend usa módulos ES; por eso se configura `"type": "module"` en su `package.json`. `nodemon` se instala como dependencia de desarrollo.
-
-```bash
-cd juego/server
-rm package.json package-lock.json
-npm init -y
-npm pkg set type=module
-npm install express mongoose dotenv
-npm install -D nodemon
-```
-
 ## Después de clonar el repositorio
 
 El archivo `.gitignore` excluye `node_modules/`, así que GitHub no guardará ni descargará esas carpetas. Sí deben incluirse en el repositorio los `package.json` y `package-lock.json` generados; el lockfile permite que npm reproduzca las versiones instaladas.
 
-Una vez que esos manifiestos estén inicializados y subidos al repositorio, cada persona que clone el proyecto solo necesita reinstalar los paquetes desde cada carpeta:
+Una vez que el manifiesto y lockfile del cliente estén inicializados y subidos al repositorio, y con los del servidor incluidos, cada persona que clone el proyecto solo necesita reinstalar los paquetes desde cada carpeta:
 
 ```bash
 cd juego/client
@@ -136,7 +123,38 @@ cd juego/server
 npm ci
 ```
 
-No es necesario repetir `npm init` ni los comandos `npm install paquete...` al clonar si los dos manifiestos y sus lockfiles ya están en Git. `npm ci` vuelve a crear `node_modules/` a partir del `package-lock.json`.
+No es necesario repetir `npm init` ni los comandos `npm install paquete...` al clonar si los manifiestos y lockfiles están en Git. `npm ci` vuelve a crear `node_modules/` a partir del `package-lock.json`.
+
+## Configurar y ejecutar el servidor
+
+El servidor usa Express, Mongoose y dotenv; nodemon se usa para desarrollo. Desde la raíz del repositorio, en Fedora/Linux o Windows:
+
+```bash
+cd juego/server
+npm ci
+```
+
+Se requiere Node.js 20.19.0 o posterior. Comprueba la versión instalada con `node --version`.
+
+Copia `.env.example` como `.env` dentro de `juego/server/`. En Fedora/Linux:
+
+```bash
+cp .env.example .env
+```
+
+En Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Edita `MONGODB_URI` en `.env` si MongoDB requiere autenticación o usa otra dirección. No subas `.env` a GitHub; `.gitignore` ya lo excluye. Con MongoDB ejecutándose y la base `bd_juego` inicializada, inicia el servidor desde `juego/server/`:
+
+```bash
+npm run dev
+```
+
+La API solo empieza a escuchar después de conectarse a MongoDB. Para comprobar que está activa, abre `http://localhost:3000/api/health`; debe responder `{"estado":"ok"}`. Para iniciar sin Nodemon, ejecuta `npm start`.
 
 ## Inicializar `bd_juego` y cargar datos de prueba
 
