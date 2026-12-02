@@ -140,7 +140,7 @@ No es necesario repetir `npm init` ni los comandos `npm install paquete...` al c
 
 ## Inicializar `bd_juego` y cargar datos de prueba
 
-La estructura, los validadores, los índices y los datos iniciales están definidos en `juego/bd/bd.mongodb.js`. El script crea la base `bd_juego` con las colecciones `personajesCatalogo`, `armas`, `accesorios` y `usuarios`, e inserta un catálogo de ejemplo y un jugador inicial con saldo de 1500. Los nombres, costos y potencias son datos demostrativos que el equipo puede ajustar.
+La estructura, los validadores, los índices y los datos iniciales están definidos en `juego/bd/bd.mongodb.js`. El script crea la base `bd_juego` con las colecciones `personajesCatalogo`, `armas`, `accesorios` y `usuarios`, e inserta un catálogo inicial y un jugador con saldo de 1500. `juego/bd/inserciones.mongodb.js` agrega ejemplos adicionales de pistola, rifle, granada, malla, chaleco, gorra y lentes. Los nombres, costos y potencias son datos demostrativos que el equipo puede ajustar.
 
 El archivo usa comandos de `mongosh` y no depende del sistema operativo. En Fedora/Linux o Windows, asegúrate de que:
 
@@ -154,13 +154,25 @@ Ejecuta el mismo comando en ambos sistemas:
 mongosh "mongodb://localhost:27017" --file "juego/bd/bd.mongodb.js"
 ```
 
+Después de ejecutar el inicializador una vez, ejecuta el script adicional para completar los catálogos:
+
+```bash
+mongosh "mongodb://localhost:27017" --file "juego/bd/inserciones.mongodb.js"
+```
+
 Si MongoDB requiere autenticación, usa el usuario y la base de autenticación de tu instalación (no agregues credenciales al repositorio). `mongosh` solicitará la contraseña:
 
 ```bash
 mongosh "mongodb://localhost:27017" --username USUARIO --password --authenticationDatabase admin --file "juego/bd/bd.mongodb.js"
 ```
 
-El script es para inicializar una base vacía y debe ejecutarse **una sola vez**: `createCollection` falla si las colecciones ya existen. No borra ni reinicia datos existentes. Cada integrante que clone el repositorio y use una instancia MongoDB limpia debe ejecutar el comando una vez para crear su propia base local. Para validar el resultado, en `mongosh` ejecuta `use('bd_juego')` y después `show collections`.
+Si usa autenticación, ejecuta también el archivo adicional con las mismas opciones, reemplazando el nombre del archivo:
+
+```bash
+mongosh "mongodb://localhost:27017" --username USUARIO --password --authenticationDatabase admin --file "juego/bd/inserciones.mongodb.js"
+```
+
+Ejecuta ambos scripts **una sola vez y en ese orden** sobre una base vacía. El inicializador falla si las colecciones ya existen; el script adicional falla si intenta insertar nombres ya presentes por los índices únicos. Ninguno borra ni reinicia datos. Cada integrante con una instancia limpia debe ejecutar ambos para crear su base local. Para validar el resultado, en `mongosh` ejecuta `use('bd_juego')` y después `show collections`.
 
 
 ------------
