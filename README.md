@@ -25,6 +25,7 @@
 - [Contributing](#contributing)
 - [Contact](#contact)
 - [Use of the repository](#use-of-the-repository)
+- [Prepare Node.js dependencies](#preparar-dependencias-de-nodejs)
 
 # Concepts
 - concept
@@ -87,64 +88,302 @@ git pull origin main
 # Use of the repository
 This repository is for educational purposes only. Feel free to use and modify the code, but please give appropriate credit to the original author.  
 
+# Preparar dependencias de Node.js
+
+Ejecuta cada bloque desde la raíz del repositorio. El cliente y el servidor tienen dependencias independientes: Vue/Vite solo van en `juego/client/`; Express/Mongoose solo van en `juego/server/`.
+
+En la estructura actual, los archivos `package.json` y `package-lock.json` de ambas carpetas son placeholders vacíos. Los pasos de inicialización siguientes se hacen una sola vez para reemplazarlos por manifiestos válidos. Si esos archivos ya tienen contenido válido, omite `rm` y `npm init -y` y ejecuta solo las instalaciones.
+
+## Cliente Vue
+
+```bash
+cd juego/client
+rm package.json package-lock.json
+npm init -y
+npm install vue vue-router axios
+npm install -D vite @vitejs/plugin-vue
+```
+
+## Servidor Express
+
+El backend usa módulos ES; por eso se configura `"type": "module"` en su `package.json`. `nodemon` se instala como dependencia de desarrollo.
+
+```bash
+cd juego/server
+rm package.json package-lock.json
+npm init -y
+npm pkg set type=module
+npm install express mongoose dotenv
+npm install -D nodemon
+```
+
+## Después de clonar el repositorio
+
+El archivo `.gitignore` excluye `node_modules/`, así que GitHub no guardará ni descargará esas carpetas. Sí deben incluirse en el repositorio los `package.json` y `package-lock.json` generados; el lockfile permite que npm reproduzca las versiones instaladas.
+
+Una vez que esos manifiestos estén inicializados y subidos al repositorio, cada persona que clone el proyecto solo necesita reinstalar los paquetes desde cada carpeta:
+
+```bash
+cd juego/client
+npm ci
+```
+
+Desde la raíz del repositorio, repetir en otra terminal o después de volver a la raíz:
+
+```bash
+cd juego/server
+npm ci
+```
+
+No es necesario repetir `npm init` ni los comandos `npm install paquete...` al clonar si los dos manifiestos y sus lockfiles ya están en Git. `npm ci` vuelve a crear `node_modules/` a partir del `package-lock.json`.
+
 
 ------------
 
 # Alcance
 
+# Guía actualizada: qué usar en el proyecto y qué evitar
 
-## 1. MongoDB: lo que se practica
+Revisé el código de MongoDB y API REST, y también el código Vue más reciente. Esta guía separa **lo que aparece en los materiales revisados** de **lo que exige el proyecto**. Que algo exista en una carpeta o en `package.json` no demuestra por sí solo que el profesor lo haya enseñado o autorizado.
 
-**Selección de base y colecciones.** Se usa `use('nombreBD')` y las operaciones se escriben como `db.coleccion.operacion()`. Se crean colecciones con `db.createCollection(...)`. En el proyecto final, la base debe llamarse **`bd_juego`** y debe haber un archivo **`bd/bd.mongodb.js`** con la creación de colecciones, validadores e índices, según la `consigna del proyecto`.
+La regla para decidir qué incluir sigue siendo: **si no aparece en el material de clase o no tienes autorización expresa, no lo uses**. Ya confirmaste que **`dotenv` y `nodemon` sí están autorizados**.
 
-**Tipos y forma de los documentos.** Los ejemplos incluyen cadenas, enteros, números decimales, booleanos, arreglos, objetos embebidos, `ObjectId`, fechas y `null`; también muestran `NumberInt`, `NumberLong`, `ISODate`, `new Date()`, expresiones regulares y datos binarios. Se conserva `_id` por defecto. Los ejemplos de tipos están en `programa_01_tipos_de_datos.mongodb.js`.
+## 1. Lo que exige el proyecto final
 
-**Modelado y relaciones.** Se explican las alternativas **embebida, referenciada e híbrida**. Hay ejemplos con arreglos de subdocumentos, como pagos, y con referencias mediante un campo `ObjectId`, como `carreraId` o `cliId`. También se muestran referencias en arreglos y el uso de campos anidados con notación de punto. La decisión entre esos enfoques corresponde al equipo para personajes, armas, accesorios y las demás colecciones que necesite el juego; no está fijada por el profesor. Véanse `db_01_agenda.mongodb.js` y `db_04_prestamos.mongodb.js`.
+La `consigna del proyecto` pide:
 
-**Validación de datos.** Se trabaja con `$jsonSchema`: `bsonType`, `required`, `properties`, tipos opcionales o `null`, `minimum`, `maximum`, `minLength`, `maxLength`, `enum`, `pattern` y reglas para arreglos (`items`, `minItems`, `maxItems`) y objetos anidados. También se ven `validationLevel` (`strict`, `moderate`, `off`), `validationAction` (`error`, `warn`) y modificar reglas con `collMod`. Ejemplos: `programa_03_validacion.mongodb.js` y `db_03_librerias.mongodb.js`.
+- MongoDB, Node.js, Express, Mongoose y Vue.
+- Una base de datos llamada `bd_juego`.
+- Un archivo `bd/bd.mongodb.js` que defina colecciones, validadores e índices.
+- Operaciones CRUD desde la interfaz para las colecciones que necesite el sistema.
+- Personajes, armas y accesorios; las colecciones o referencias adicionales que el equipo considere necesarias.
+- Compra y venta de artículos, devolución del dinero, registro de fechas y consulta de compras por fecha.
+- Mostrar y ordenar personajes por sus potencias de destrucción y defensa.
+- Al menos dos consultas adicionales relevantes.
+- La carpeta `juego`, `equipo.txt` y `proyecto.zip`, sin directorios `node_modules`.
 
-**Índices.** Aparecen índices ascendentes (`1`) de un campo, índices compuestos, nombres explícitos, `unique: true` y `sparse: true`. Se indexan campos normales, referencias y rutas dentro de objetos o arreglos, por ejemplo `pagos.fecha` o `puestos.depId`. El proyecto exige que definan los atributos que serán índices o únicos para cada colección. Ejemplos en `db_02_carreras.mongodb.js` y `db_06_gestion_empleados.mongodb.js`.
+El PDF **no prescribe** si el modelo debe ser embebido, referenciado o híbrido; esa decisión les corresponde a ustedes y deben definirla con base en el diseño de datos.
 
-**Inserción y consulta.** Se usan `insertOne`, `insertMany`, `findOne` y `find`, con filtro y proyección. La proyección incluye (`1`) o excluye (`0`) campos; `_id` se devuelve salvo que se excluya expresamente. También se guardan IDs de documentos insertados y se reutilizan como referencias. Véanse `programa_04_inserciones.mongodb.js` y `programa_05_findone_find.mongodb.js`.
+## 2. Vue: qué muestra el código nuevo
 
-Los operadores de consulta que aparecen incluyen:
+El código más reciente incluye una vista muy pequeña en `App.vue`. Ahí aparecen:
 
-- Comparación y pertenencia: `$eq`, `$ne`, `$gt`, `$gte`, `$lt`, `$lte`, `$in`, `$nin`.
-- Lógica: `$and`, `$or`, `$not`, `$nor`; también se muestra el AND implícito al poner varias condiciones.
-- Presencia y arreglos: `$exists`, `$elemMatch`.
-- Acceso a campos anidados con notación de punto.
-- Ordenamiento con `$sort`: `1` ascendente y `-1` descendente.
+- `<script setup>` para escribir la lógica de un componente Vue.
+- `ref` para guardar estado reactivo: una lista de clientes y un mensaje de error.
+- `onMounted` para cargar información cuando se monta el componente.
+- `async/await` y `try/catch`.
+- `fetch('/api/clientes')` para hacer una petición HTTP desde el navegador.
+- En la plantilla: interpolación `{{...}}`, `v-if`, `v-for` y `:key`.
 
-**Actualizaciones de datos y arreglos.** Se muestran `updateOne` con `$push` para agregar elementos a un arreglo. En el código de la otra API también aparecen `$set`, `$unset`, `$addToSet` y `$pullAll`. Para un elemento embebido se trabaja con el documento padre y su arreglo.
+El punto de montaje de Vue se ve en `main.js`, donde se usa `createApp(App).mount('#app')`.
 
-**Agregaciones.** En el material se ven `aggregate()` y estas etapas y expresiones: `$match`, `$lookup`, `$unwind`, `$addFields`, `$cond`, `$switch`, `$ifNull`, `$group`, `$sort`, `$skip`, `$limit` y `$project`; acumuladores `$sum`, `$avg`, `$max`, `$min`, `$addToSet` y `$first`; y expresiones como `$multiply`, `$round`, `$toUpper`, `$toInt`, `$arrayElemAt`, `$split` y `$hour`. Se recomienda filtrar pronto con `$match` y respetar el orden de las etapas. No hace falta usar agregaciones para todo: la consigna solo pide al menos dos consultas adicionales relevantes. Referencia: `find_06_find_aggregate.mongodb.js`.
+**Importante:** encontrar una técnica en el código nuevo muestra que está en el proyecto, pero no necesariamente que el profesor ya la enseñó. Si el requisito es ceñirse estrictamente a clase, usen las técnicas Vue que hayan visto en clase y confirmen las demás.
 
-**Nomenclatura y estilo de datos.** El material de buenas prácticas pide usar `camelCase` o `snake_case` consistentemente; nombres claros y descriptivos; evitar abreviaturas crípticas, prefijos redundantes, espacios y caracteres especiales; usar nombres plurales para colecciones y arreglos, y singular para un valor único; conservar `_id`; y mantener documentos homogéneos dentro de una colección. Esto está en la carpeta `programa_02_buenas_practicas`.
+## 3. Backend: organización y estilo visto
 
-## 2. API REST: estilo que aparece
+La aplicación reciente separa responsabilidades en carpetas:
 
-Hay **dos estilos de módulos** en los ejemplos: el proyecto antiguo usa CommonJS (`require`, `module.exports`); la aplicación reciente de préstamos usa módulos ES (`import`, `export`) y declara `"type": "module"`. Como la última clase continúa con `export`, conviene seguir ese estilo en ese trabajo y **no mezclar los dos sistemas**. La aplicación reciente está en `server/src/app.js`.
+- `config`: conexión a MongoDB.
+- `models`: esquemas y modelos de Mongoose.
+- `controllers`: lógica de cada operación.
+- `routes`: rutas HTTP.
+- `middlewares`: manejo compartido de errores.
 
-**Organización del backend.** La aplicación de préstamos separa `config`, `models`, `controllers`, `routes` y `middlewares`. El archivo principal configura Express, conecta las rutas y luego maneja las rutas no encontradas y los errores. Usa `express.json()` para leer cuerpos JSON y prefijos como `/api/clientes` y `/api/prestamos`.
+El punto de entrada está en `app.js`. Configura Express con `express.json()`, monta rutas, define una respuesta para rutas inexistentes y conecta la base antes de escuchar en el puerto.
 
-**Conexión a MongoDB.** Se usa Mongoose con `mongoose.connect(...)` y `await`; se inicia el servidor después de conectar. El archivo de conexión reciente es `db.js`. En el proyecto también aparecen `dotenv` y `nodemon`.
+La conexión usa Mongoose con `mongoose.connect(...)` y `await`, en `db.js`. En el proyecto también se carga `dotenv`; **está autorizado**, según confirmaste. **`nodemon` también está autorizado**. Los archivos revisados incluyen Nodemon como dependencia, aunque el script actual de desarrollo usa `node --watch`.
 
-**Rutas y HTTP.** Se usa `Router()` y las operaciones `get`, `post`, `put`, `patch` y `delete`; los parámetros se expresan como `/:id`, y se leen desde `req.params`. El cuerpo se lee desde `req.body`; la respuesta se construye con `res.json(...)` y, cuando corresponde, `res.status(...).json(...)`. Las rutas de clientes y préstamos están en `clientes.routes.js` y `prestamos.routes.js`.
+### Rutas y controladores
 
-**Controladores.** El estilo reciente define funciones con nombre y exportadas, por ejemplo `export const listar = async (req, res) => { ... }`; usa `async/await`, `req.params`, `req.body` y modelos Mongoose. También hay ejemplos más antiguos que encadenan `.then().catch()`. Para continuar lo visto en la última clase, el estilo que corresponde tomar como referencia es el de funciones `async` exportadas.
+En `clientes.routes.js` y `prestamos.routes.js` aparecen:
 
-**Mongoose.** Se definen esquemas con `new mongoose.Schema(...)`, tipos, reglas como `required`, `default`, `trim`, `maxlength`, `minlength`, `match`, `enum` y `unique`, además de arreglos con subesquemas. Para relaciones aparecen `Schema.Types.ObjectId` y `ref`; para mostrar datos relacionados, `.populate(...)`. También aparecen opciones de esquema como `collection`, `versionKey`, `autoCreate`, `autoIndex` e `id`. Los modelos principales están en `Cliente.js` y `Prestamo.js`. Métodos que sí aparecen: `find`, `findById`, `findByIdAndUpdate`, `findByIdAndDelete`, `create`, `exists`, `set`, `save`, `populate`, `sort` y `select`.
+- `Router()` de Express.
+- Métodos `get`, `post`, `put`, `patch` y `delete`.
+- Rutas con parámetros como `/:id`.
+- Prefijos como `/api/clientes` y `/api/prestamos`.
 
-**Respuestas y errores.** En los ejemplos se devuelven JSON y códigos HTTP como `201`, `400`, `404`, `409` y `500`. El middleware de errores reconoce errores de validación, conversión (`CastError`), índice duplicado (`11000`) y validación de MongoDB (`121`); está en `errorHandler.js`.
+El estilo reciente de los controladores usa funciones `async` exportadas, `req.params` para parámetros de ruta, `req.body` para datos recibidos y `res.json(...)` para responder. También aparecen códigos HTTP con `res.status(...).json(...)`. Hay ejemplos anteriores que usan `.then().catch()`, pero la aplicación reciente sigue `async/await`.
 
-## 3. Lo que enfatizó la última clase
+### Mongoose
 
-La transcripción continúa la gestión de pagos embebidos en un préstamo: importar el modelo de préstamos, identificar el préstamo con el ID de la ruta y tener operaciones para listar, agregar, modificar y borrar pagos. Se describen rutas con IDs del préstamo y del pago; los datos de altas o cambios viajan en el body. También menciona un auxiliar de mensajes de error que revisa `e.response`, sus detalles y el mensaje.
+En los modelos `Cliente.js` y `Prestamo.js` aparecen:
 
-El profesor mostró además formato de moneda con `Intl.NumberFormat` y formato de fecha con `toLocaleDateString`, incluyendo locale `es-MX`; la transcripción no deja completamente claro el huso horario final. También menciona extraer la parte de fecha con `slice(0, 10)`. **No asumiría una zona horaria concreta sin confirmarla.**
+- `new mongoose.Schema(...)` y esquemas anidados.
+- Tipos como `String`, `Number`, `Date` y `Schema.Types.ObjectId`.
+- Reglas como `required`, `default`, `trim`, `maxlength`, `minlength`, `match`, `enum` y `unique`.
+- Referencias con `ref` y lectura de datos relacionados con `.populate(...)`.
+- Opciones de esquema como `collection`, `versionKey`, `autoCreate`, `autoIndex` e `id`.
+- Métodos como `find`, `findById`, `findByIdAndUpdate`, `findByIdAndDelete`, `create`, `exists`, `set` y `save`; además de `.sort()` y `.select()` en consultas.
 
-Hay una salvedad importante al interpretar estos ejemplos: el controlador actual `pagos.controller.js` declara funciones vacías, y la ruta de borrar pagos en `prestamos.routes.js` no está terminada correctamente. La transcripción también dice que faltaba terminar las vistas. Por tanto, las operaciones de pagos y las vistas se estaban desarrollando; no todo lo mencionado constituye código completo ya probado.
+No confundan el lenguaje de la shell de MongoDB (`db.coleccion.find(...)`) con la API de Mongoose (`Modelo.find(...)`). Son formas distintas de trabajar: el archivo de la carpeta `bd` usa comandos de MongoDB; el backend usa modelos de Mongoose.
 
-## 4. Límites para el proyecto final
+### Errores y respuestas
 
-La consigna exige MongoDB, Node.js, Express, Mongoose y Vue; CRUD desde la interfaz para las colecciones necesarias; la base `bd_juego`; personajes, armas y accesorios; compra, venta, reembolso y eliminación de personajes con sus pertenencias; fechas de adquisición y compra; historial filtrable por fecha; totales de destrucción y defensa; ordenamiento por esos totales; catálogos definidos por el equipo; dos consultas adicionales; y definición de atributos, validadores e índices. También especifica la estructura de entrega `juego/`, `bd/bd.mongodb.js`, `equipo.txt` y `proyecto.zip`, sin `node_modules`.
+El middleware `errorHandler.js` maneja errores de validación, conversión de tipos, duplicados y validación de MongoDB, y devuelve respuestas JSON con códigos como `400`, `409` o `500`. En los controladores también aparecen respuestas `201` para creación y `404` cuando no se encuentra un registro.
+
+## 4. MongoDB: qué aparece en los materiales
+
+### 4.1 Seleccionar la base y organizar datos
+
+Los scripts usan `use('nombreBD')` y luego `db.nombreColeccion.operacion()`. Por ejemplo, en `db_04_prestamos.mongodb.js`, las colecciones `clientes` y `prestamos` pertenecen a la base `prestamos`.
+
+En los ejemplos se definen colecciones con `db.createCollection(...)`. Para el proyecto, el nombre requerido es `bd_juego`. La creación y estructura definitiva debe quedar en `bd/bd.mongodb.js`.
+
+Los nombres de colecciones y arreglos aparecen normalmente en plural: `clientes`, `prestamos`, `pagos`. Para nombres de campos, el material de buenas prácticas recomienda escoger `camelCase` o `snake_case` y mantenerlo consistente; preferir nombres descriptivos; evitar abreviaturas crípticas, prefijos repetidos, espacios y caracteres especiales; y mantener una estructura homogénea en cada colección. La carpeta de referencia es `programa_02_buenas_practicas`.
+
+### 4.2 Tipos de datos
+
+En `programa_01_tipos_de_datos.mongodb.js` aparecen:
+
+- `string`, `int`, `long`, `double` y `bool`.
+- Arreglos (`array`) y objetos embebidos (`object`).
+- `objectId`, incluida la creación de `new ObjectId()`.
+- Fechas con `new Date()` e `ISODate(...)`.
+- `null`.
+- Expresiones regulares.
+- Datos binarios (`BinData`).
+
+También se conserva `_id` por defecto. Se muestran `NumberInt(...)` y `NumberLong(...)` para especificar tipos numéricos.
+
+### 4.3 Modelado: embebido, referenciado e híbrido
+
+Los ejemplos explican tres formas de representar relaciones:
+
+- **Embebida:** guardar documentos relacionados como objetos o elementos dentro de un arreglo del documento principal. En `prestamos`, los pagos se modelan como un arreglo embebido.
+- **Referenciada:** guardar el `_id` de otro documento en un campo, como `cliId` o `carreraId`.
+- **Híbrida:** combinar ambas estrategias según los datos y las consultas necesarias.
+
+En MongoDB, se consulta un campo anidado con notación de punto, por ejemplo `'pagos.metodo'`. Para el proyecto, tendrán que elegir y justificar el enfoque para personajes, armas, accesorios, usuarios y compras según su diseño. La relación de ejemplo de préstamos está en `db_04_prestamos.mongodb.js`; el ejemplo con opciones de modelado está en `db_01_agenda.mongodb.js`.
+
+### 4.4 Validadores `$jsonSchema`
+
+El tema central de validación está en `programa_03_validacion.mongodb.js` y también se aplica en `db_03_librerias.mongodb.js` y `db_04_prestamos.mongodb.js`.
+
+Lo que aparece:
+
+- `validator: { $jsonSchema: ... }`.
+- `bsonType` para definir tipos BSON.
+- `required` para campos obligatorios.
+- `properties` para describir los campos.
+- `minimum` y `maximum` para límites numéricos.
+- `minLength` y `maxLength` para longitud de texto.
+- `pattern` para validar texto con una expresión regular.
+- `enum` para limitar valores a una lista permitida.
+- Arreglos con `items`, y límites `minItems` y `maxItems` en ejemplos de prácticas.
+- Subdocumentos descritos con `bsonType: 'object'`.
+- Tipos alternativos, por ejemplo `['string', 'null']` o `['date', 'null']`.
+- `validationLevel`: `strict`, `moderate` y `off`, explicados en el material.
+- `validationAction`: `error` y `warn`.
+- `db.runCommand({ collMod: ... })` para modificar un validador existente.
+
+Algunos archivos usan `description` para explicar qué representa cada campo. En los esquemas de préstamos hay validación tanto de los campos del documento como de los elementos del arreglo `pagos`.
+
+### 4.5 Índices
+
+Se definen con `db.coleccion.createIndex(...)`. En los ejemplos aparecen:
+
+- Índices ascendentes con `1`.
+- Índices compuestos con más de un campo.
+- Nombres personalizados con la opción `name`.
+- `unique: true` para impedir valores duplicados.
+- `sparse: true` junto a índices únicos cuando hay campos opcionales.
+- Índices sobre campos referenciados.
+- Índices sobre campos anidados, por ejemplo `'pagos.fecha'` o `'puestos.depId'`.
+
+El ejemplo de `clientes` y `prestamos` crea índices para correo, teléfono, fechas y pagos en `db_04_prestamos.mongodb.js`. Para el proyecto, la consigna pide que definan los índices y las combinaciones únicas que necesite cada colección; no que creen un índice para cada atributo automáticamente.
+
+### 4.6 Inserción, lectura y eliminación
+
+En los scripts aparecen:
+
+- `insertOne(...)` para un documento.
+- `insertMany([...])` para varios.
+- `findOne(...)` para devolver un documento.
+- `find(...)` para consultar varios.
+- `deleteMany(...)` y `.drop()` en scripts que limpian colecciones de práctica.
+- `countDocuments(...)` para contar documentos.
+- `find(...).toArray()` para convertir resultados en arreglo en ejemplos de shell.
+
+Las consultas admiten filtro y proyección. La proyección usa `1` para incluir campos y `0` para excluirlos; `_id` se incluye por defecto, salvo que se ponga `_id: 0`. En una consulta también se ven `.sort()`, `.skip()` y `.limit()`.
+
+**Cuidado:** `deleteMany({})` y `.drop()` aparecen en código de preparación o limpieza de ejercicios. Son operaciones destructivas; no deben incluirse como parte normal de la página de usuario.
+
+### 4.7 Filtros y operadores de consulta
+
+En `programa_05_findone_find.mongodb.js` aparecen estos grupos:
+
+**Comparación y pertenencia**
+
+- `$eq`, `$ne`.
+- `$gt`, `$gte`, `$lt`, `$lte`.
+- `$in`, `$nin`.
+
+**Lógica**
+
+- `$and`, `$or`, `$not`, `$nor`.
+- Varias condiciones en el mismo objeto para expresar AND implícito.
+
+**Existencia y arreglos**
+
+- `$exists` para comprobar si existe un campo.
+- `$elemMatch` para exigir que un mismo elemento de un arreglo de subdocumentos cumpla varias condiciones.
+- Acceso a elementos embebidos con notación de punto.
+
+**Orden y cantidad de resultados**
+
+- `.sort({ campo: 1 })` o `.sort({ campo: -1 })`.
+- `.skip(...)` y `.limit(...)`.
+
+No es lo mismo buscar con `'pagos.metodo': 'efectivo'` que usar `$elemMatch` cuando hay varias condiciones: `$elemMatch` exige que las condiciones se cumplan en el mismo elemento del arreglo.
+
+### 4.8 Inserción y modificación de arreglos
+
+Los ejemplos usan `updateOne(...)` con `$push` para agregar uno o más elementos a un arreglo; por ejemplo, agregar pagos a un préstamo. En el código de la API anterior también aparecen `$set`, `$unset`, `$addToSet` y `$pullAll` para modificar campos o arreglos.
+
+Esas operaciones son referencias de lo que aparece en los ejercicios y ejemplos de código. Para el proyecto, la modificación de equipo, saldo y compras deberá respetar el modelo que elijan y sus reglas de datos.
+
+### 4.9 Agregaciones
+
+El archivo `find_06_find_aggregate.mongodb.js` explica `aggregate([...])` y muestra estas etapas:
+
+- `$match`: filtrar documentos.
+- `$lookup`: unir datos entre colecciones mediante `from`, `localField`, `foreignField` y `as`.
+- `$unwind`: separar elementos de un arreglo.
+- `$addFields`: calcular o agregar campos a los resultados.
+- `$group`: agrupar y calcular resultados.
+- `$sort`, `$skip`, `$limit`: ordenar y limitar resultados.
+- `$project`: seleccionar campos o crear campos calculados en la salida.
+
+También aparecen expresiones y acumuladores como `$cond`, `$switch`, `$ifNull`, `$multiply`, `$sum`, `$avg`, `$max`, `$min`, `$addToSet`, `$first`, `$round`, `$toUpper`, `$toInt`, `$arrayElemAt` y `$split`.
+
+El material recomienda poner los filtros temprano cuando sea posible y respetar las dependencias entre etapas: por ejemplo, calcular un campo antes de agrupar por él. La consigna requiere **al menos dos consultas adicionales**, pero no exige que sean agregaciones.
+
+### 4.10 Expresiones de consultas avanzadas que también aparecen
+
+En las prácticas de consultas, además de las operaciones básicas, aparecen `$expr` y expresiones para comparar o calcular usando campos del documento. Entre las expresiones que aparecen en esos archivos están:
+
+- Aritmética: `$sum`, `$subtract`, `$multiply`, `$divide`, `$round`, `$mod`, `$add`, `$abs`, `$pow`, `$sqrt`, `$floor`, `$ceil`, `$log10`.
+- Fechas: `$year`, `$dayOfYear`, `$dayOfMonth`, `$dayOfWeek`, `$month`, `$week`, `$hour`, `$minute`, `$second`, `$dateTrunc`, `$dateDiff`, `$dateAdd`, `$dateSubtract`, `$dateToString` y `$$NOW`.
+- Texto: `$toUpper`, `$toLower`, `$strLenCP`, `$concat`, `$substrCP`, `$indexOfCP`, `$split` y `$replaceAll`.
+- Tipo de dato: `$type`.
+
+Como estos operadores aparecen en los materiales de consulta, sí forman parte del repertorio documentado. Aun así, si alguno no lo trabajaron realmente en clase, aplica tu regla: **no lo incluyan hasta confirmarlo**. No necesitan usar todos para cumplir el proyecto.
+
+## 5. Qué no usar sin confirmación
+
+No es posible afirmar que una función de MongoDB está prohibida solo porque no aparezca en los ejemplos; pero, dado el requisito del profesor, deben tratar lo **no visto ni autorizado** como fuera de alcance. En particular, los materiales revisados no justifican añadir por cuenta propia:
+
+- Paquetes externos o frameworks ajenos a los permitidos.
+- Nuevas herramientas de consulta, ORM o validación que no se hayan trabajado.
+- Operaciones o funciones de MongoDB no cubiertas en los materiales listados arriba.
+- Técnicas de despliegue o arquitectura que no formen parte de las indicaciones del curso.
+
+Confirmaste que **Vue, Axios, Vue Router y Vite** están permitidos para el cliente; también están autorizados `dotenv` y `nodemon`. Las dependencias y los pasos de instalación por carpeta están documentados en [Preparar dependencias de Node.js](#preparar-dependencias-de-nodejs).
+
+El material antiguo de API también importa `Joi`; no lo tomaría como permiso para usarlo en el proyecto final. Aunque `fetch` está disponible en el navegador, Axios está autorizado y puede usarse para las peticiones del cliente.
+
+## 6. Estilos de nombres y módulos: una diferencia importante
+
+Los ejemplos antiguos de API usan CommonJS (`require`, `module.exports`), mientras que la aplicación reciente usa módulos ES (`import`, `export`) con `"type": "module"`. No mezclen ambos estilos en los mismos archivos. Para continuar el backend reciente, el ejemplo de préstamos sigue módulos ES; para Vue también se usan imports y exports ES.
+
+**Resumen práctico:** para MongoDB, basen el diseño en documentos, referencias o subdocumentos; validen estructura con `$jsonSchema`; creen índices justificados; implementen consultas con las operaciones y operadores vistos; y mantengan `bd_juego` y `bd/bd.mongodb.js`. Para la aplicación, mantengan Vue, Axios, Vue Router y Vite en el cliente, y Express, Mongoose y `dotenv` en el servidor; `nodemon` es una dependencia de desarrollo del servidor.
