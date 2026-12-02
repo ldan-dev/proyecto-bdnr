@@ -26,6 +26,7 @@
 - [Contact](#contact)
 - [Use of the repository](#use-of-the-repository)
 - [Prepare Node.js dependencies](#preparar-dependencias-de-nodejs)
+- [Initialize MongoDB](#inicializar-bd_juego-y-cargar-datos-de-prueba)
 
 # Concepts
 - concept
@@ -136,6 +137,30 @@ npm ci
 ```
 
 No es necesario repetir `npm init` ni los comandos `npm install paquete...` al clonar si los dos manifiestos y sus lockfiles ya están en Git. `npm ci` vuelve a crear `node_modules/` a partir del `package-lock.json`.
+
+## Inicializar `bd_juego` y cargar datos de prueba
+
+La estructura, los validadores, los índices y los datos iniciales están definidos en `juego/bd/bd.mongodb.js`. El script crea la base `bd_juego` con las colecciones `personajesCatalogo`, `armas`, `accesorios` y `usuarios`, e inserta un catálogo de ejemplo y un jugador inicial con saldo de 1500. Los nombres, costos y potencias son datos demostrativos que el equipo puede ajustar.
+
+El archivo usa comandos de `mongosh` y no depende del sistema operativo. En Fedora/Linux o Windows, asegúrate de que:
+
+1. MongoDB esté ejecutándose y el puerto `27017` del contenedor esté publicado en la computadora (por ejemplo, `-p 27017:27017`).
+2. `mongosh` esté instalado en la computadora.
+3. La terminal esté ubicada en la raíz del repositorio.
+
+Ejecuta el mismo comando en ambos sistemas:
+
+```bash
+mongosh "mongodb://localhost:27017" --file "juego/bd/bd.mongodb.js"
+```
+
+Si MongoDB requiere autenticación, usa el usuario y la base de autenticación de tu instalación (no agregues credenciales al repositorio). `mongosh` solicitará la contraseña:
+
+```bash
+mongosh "mongodb://localhost:27017" --username USUARIO --password --authenticationDatabase admin --file "juego/bd/bd.mongodb.js"
+```
+
+El script es para inicializar una base vacía y debe ejecutarse **una sola vez**: `createCollection` falla si las colecciones ya existen. No borra ni reinicia datos existentes. Cada integrante que clone el repositorio y use una instancia MongoDB limpia debe ejecutar el comando una vez para crear su propia base local. Para validar el resultado, en `mongosh` ejecuta `use('bd_juego')` y después `show collections`.
 
 
 ------------
