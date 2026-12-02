@@ -1,9 +1,9 @@
 # proyecto-bdnr
-<!-- https://github.com/ldan-dev/repo -->
+<!-- https://github.com/ldan-dev/proyecto-bdnr -->
 
 <br />
 <div align="center">
-  <a href="https://github.com/ldan-dev/repo">
+  <a href="https://github.com/ldan-dev/proyecto-bdnr">
     <img src="https://github.com/ldan-dev/assets/blob/main/logo_ug.png?raw=true" alt="Logo UG" width="250" >
   </a>
 
@@ -44,7 +44,7 @@
 # Clone the repository
 To clone this repository, use the following command:
 ```bash
-git clone https://github.com/ldan-dev/repo.git
+git clone https://github.com/ldan-dev/proyecto-bdnr.git
 ```
 
 # Contributing
@@ -54,7 +54,7 @@ If you want to contribute to this project, follow these steps:
 
 1. Clone the repository locally:
 ```bash
-git clone https://github.com/ldan-dev/repo.git
+git clone https://github.com/ldan-dev/proyecto-bdnr.git
 ```
 
 2. Create a new branch for your feature or bugfix:
