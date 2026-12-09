@@ -6,9 +6,9 @@
 - Profesor: Dr. Juan Carlos Gómez Carranza 
 - Autores:
     Aviña Neri Leonardo Daniel
+    García Zavala Diana Laura
     Morales López Valeria   
     Reynoso Flores Alejandro 
     Rodríguez Jasso Regina Madahí
-    García Zavala Diana Laura
     Vargas Cisneros Emmanuel
 - Descripción: Aplicación web local para que un jugador administre su saldo, adquiera personajes gratuitos de un catálogo y equipe esos personajes con armas y accesorios comprados. Permite devolver artículos y recuperar su costo de compra, eliminar personajes con devolución del valor de su equipo, consultar compras por fecha y ver la potencia de destrucción y defensa de cada personaje
