@@ -1,3 +1,10 @@
+// Compras Routes - DLGZ
+/*
+En este archivo colocamos todas las rutas de compras, ventas y consultas del
+jugador, conectadas directo a las funciones de compras.controller.js
+(siguiendo la misma estructura de rutas que vimos en clase).
+*/
+
 import {Router} from 'express';
 import * as compras from '../controllers/compras.controller.js';
 

@@ -1,3 +1,12 @@
+// Compras Controller - DLGZ
+/*
+En este controlador colocamos la lógica para comprar varios artículos al mismo tiempo, vender
+equipo y obtener las consultas (por fecha, los artículos más utilizados y lo invertido por
+personaje). Primero se revisa que todo exista y alcance el saldo antes de
+descontar dinero o guardar en los arreglos embebidos de Usuario, usando lo
+visto en clase con Mongoose y aggregate.
+*/
+
 import Accesorio from '../models/Accesorio.js';
 import Arma from '../models/Arma.js';
 import Usuario from '../models/Usuario.js';
@@ -9,10 +18,11 @@ const obtenerJugador = async() => {
 };
 
 
-// Comprar uno o más artículos
+// Comprar uno o más artículos en una sola transacción
 export const comprarArticulos = async (req, res) =>{
     const{articulos} = req.body;
 
+    // Validamos que llegue un arreglo con al menos un elemento
     if(!Array.isArray(articulos) || articulos.length === 0)
         return res.status(400).json({
             mensaje: 'Debe seleccionar al menos un artículo para comprar'
@@ -28,7 +38,7 @@ export const comprarArticulos = async (req, res) =>{
     const articulosListos = [];
     let total = 0;
 
-    // Validar y alistar los artículos antes de realizar la compra
+    // Validar y alistar los artículos antes de realizar la compra calculando el total
 
     for(const articulo of articulos){
 
@@ -37,6 +47,7 @@ export const comprarArticulos = async (req, res) =>{
         }
         const{personajeId, tipo, articuloCatalogoId} = articulo;
         
+        // Validamos que el tipo sea arma o accesorio y el formato ObjectId
         if(
             !mongoose.isValidObjectId(personajeId) ||
             !mongoose.isValidObjectId(articuloCatalogoId) ||
@@ -47,6 +58,7 @@ export const comprarArticulos = async (req, res) =>{
             });
         }
 
+        // .id() busca un subdocumento por _id dentro del arreglo embebido personajes
         const personaje = usuario.personajes.id(personajeId);
 
         if(!personaje)
@@ -54,6 +66,7 @@ export const comprarArticulos = async (req, res) =>{
                 mensaje: 'Uno de los personajes no pertenece al jugador'
             });
 
+        // Seleccionamos el modelo según el tipo
         const ModeloArticulo = tipo ==='arma' ? Arma:Accesorio;
 
         const articuloCatalogo = await ModeloArticulo.findById(
@@ -65,6 +78,8 @@ export const comprarArticulos = async (req, res) =>{
                 mensaje: 'Alguno de los artículos no existe o está inactivo'
             });
 
+        // Copia de los datos del catalogo
+        // costoCompra guarda lo que se pagó hoy
         const equipo = {
             tipo,
             articuloCatalogoId: articuloCatalogo._id,
@@ -91,7 +106,7 @@ export const comprarArticulos = async (req, res) =>{
             totalCompra: total
         });
 
-    // Se descuenta el importe total
+    // Se descuenta el importe total y se asigna el equipo
     usuario.saldo -= total;
 
     const articulosCompra = [];
@@ -101,6 +116,7 @@ export const comprarArticulos = async (req, res) =>{
         const{personaje, equipo, articuloCatalogo} = listo;
         personaje.equipo.push(equipo);
 
+        // Recuperamos el subdocumento recién agregado para obtener su _id generado por Mongoose
         const equipoAgregado = personaje.equipo[personaje.equipo.length -1];
 
         articulosCompra.push({
@@ -164,7 +180,7 @@ export const venderArticulo = async(req, res) =>{
                 mensaje: 'El artículo no se encuentra dentro del equipo del personaje'
             });
 
-        // Se guardan los datos antes de eliminar el artículo
+        // Se guardan los datos antes de eliminar el artículo, especialmente el costo original
         const costoDevuelto = equipo.costoCompra;
         const nombreArticulo = equipo.nombre;
 
@@ -261,9 +277,14 @@ export const consultarComprasPorFecha = async(req, res) =>{
 
 export const obtenerArticulosMasUtilizados = async (req, res) => {
     const resultados = await Usuario.aggregate([
+        // 1. Filtramos el documento del jugador principal
         {$match: {nombre: 'Jugador'}},
+        // Utilizamos doble $unwind porque equipo está dentro de cada elemento de personajes
+        // 2. Descomponemos el arreglo de personajes para que sea un documento por personaje
         {$unwind: '$personajes'},
+        // 3. Descomponemos el equipo de cada personaje para que sea un documento por artículo
         {$unwind: '$personajes.equipo'},
+        // 4. Agrupamos por artículo para contar cuántas veces está equipado
         {
             $group:{
                 _id: {
@@ -277,6 +298,7 @@ export const obtenerArticulosMasUtilizados = async (req, res) => {
                 }
             }
         },
+        // 5. Ordenamos antes de $project de mayor a menor cantidad y luego de forma alfabética
         {
             $sort: {
                 cantidadEquipada: -1,
@@ -284,6 +306,7 @@ export const obtenerArticulosMasUtilizados = async (req, res) => {
                 '_id.tipo': 1
             }
         },
+        // 6. Damos un formato limpio quitando _id 
         {
             $project:{
                 _id: 0,
@@ -300,13 +323,17 @@ export const obtenerArticulosMasUtilizados = async (req, res) => {
 };
 
 
-// Consultar la inversión actual por personaje
+// Consultar la inversión actual en el equipo de cada personaje
 
 export const obtenerInversionPorPersonaje = async (req, res) => {
     const resultados = await Usuario.aggregate([
+        // 1. Filtramos el documento del jugador principal
         {$match: {nombre: 'Jugador'}},
+        // 2. Separamos cada personaje adquirido por el jugador
         {$unwind: '$personajes'},
+        // 3. Separamos cada artículo que el personaje tiene en su equipo actual
         {$unwind: '$personajes.equipo'},
+        // 4. Agrupamos por personaje para contar sus artículos y sumar el costo
         {
             $group:{
                 _id: '$personajes._id',
@@ -315,12 +342,14 @@ export const obtenerInversionPorPersonaje = async (req, res) => {
                 inversionActual: {$sum: '$personajes.equipo.costoCompra'}
             }
         },
+        // 5. Ordenamos los personajes por mayor a menor inversión y por nombre
         {
             $sort:{
                 inversionActual: -1,
                 personaje: 1
             }
         },
+        // 6. Damos formato final
         {
             $project:{
                 _id: 0,
