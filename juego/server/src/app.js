@@ -4,6 +4,7 @@
 
 import dotenv from 'dotenv';
 import express from 'express';
+import { fileURLToPath } from 'node:url';
 import { connectDB } from './config/db.js';
 import catalogoRoutes from './routes/catalogo.routes.js';
 import usuariosRoutes from './routes/usuarios.routes.js';

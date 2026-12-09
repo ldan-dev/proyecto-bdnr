@@ -25,6 +25,7 @@ db.createCollection('personajesCatalogo', {
     validationLevel: 'strict',
     validationAction: 'error'
 });
+db.personajesCatalogo.createIndex({nombre: 1},{ name: 'uniNombrePersonaje', unique: true });
 
 db.createCollection('armas', {
     validator: {
@@ -62,6 +63,7 @@ db.createCollection('armas', {
     validationLevel: 'strict',
     validationAction: 'error'
 });
+db.armas.createIndex({nombre: 1 },{ name: 'uniNombreArma', unique: true });
 
 db.createCollection('accesorios', {
     validator: {
@@ -99,6 +101,7 @@ db.createCollection('accesorios', {
     validationLevel: 'strict',
     validationAction: 'error'
 });
+db.accesorios.createIndex({ nombre: 1 },{name: 'uniNombreAccesorio', unique: true });
 
 db.createCollection('usuarios', {
     validator: {
@@ -268,93 +271,9 @@ db.createCollection('usuarios', {
     validationLevel: 'strict',
     validationAction: 'error'
 });
+db.usuarios.createIndex({'compras.fecha': 1 },{ name: 'idxFechaCompra'});
 
-db.personajesCatalogo.createIndex(
-    { nombre: 1 },
-    { name: 'uni_nombre_personaje', unique: true }
-);
-db.armas.createIndex(
-    { nombre: 1 },
-    { name: 'uni_nombre_arma', unique: true }
-);
-db.accesorios.createIndex(
-    { nombre: 1 },
-    { name: 'uni_nombre_accesorio', unique: true }
-);
-db.usuarios.createIndex(
-    { 'compras.fecha': 1 },
-    { name: 'idx_fecha_compra' }
-);
 
-db.personajesCatalogo.insertMany([
-    {
-        nombre: 'Centella',
-        descripcion: 'Personaje agil especializado en ataques rapidos.',
-        activo: true
-    },
-    {
-        nombre: 'Bastion',
-        descripcion: 'Personaje resistente preparado para proteger al equipo.',
-        activo: true
-    },
-    {
-        nombre: 'Bruma',
-        descripcion: 'Personaje estrategico que combina ataque y defensa.',
-        activo: true
-    }
-]);
 
-db.armas.insertMany([
-    {
-        nombre: 'Lanza solar',
-        categoria: 'distancia',
-        potenciaDestruccion: 65,
-        costo: 450,
-        activo: true
-    },
-    {
-        nombre: 'Guante de impacto',
-        categoria: 'cuerpo_a_cuerpo',
-        potenciaDestruccion: 40,
-        costo: 300,
-        activo: true
-    },
-    {
-        nombre: 'Lanzador de pulso',
-        categoria: 'distancia',
-        potenciaDestruccion: 85,
-        costo: 600,
-        activo: true
-    }
-]);
 
-db.accesorios.insertMany([
-    {
-        nombre: 'Escudo ligero',
-        categoria: 'defensa',
-        potenciaDefensa: 30,
-        costo: 280,
-        activo: true
-    },
-    {
-        nombre: 'Chaleco reforzado',
-        categoria: 'defensa',
-        potenciaDefensa: 55,
-        costo: 520,
-        activo: true
-    },
-    {
-        nombre: 'Visor tactico',
-        categoria: 'estetico',
-        potenciaDefensa: 0,
-        costo: 120,
-        activo: true
-    }
-]);
 
-db.usuarios.insertOne({
-    nombre: 'Jugador',
-    saldo: 1500,
-    personajes: [],
-    compras: []
-});
