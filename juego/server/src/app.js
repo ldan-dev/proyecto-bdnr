@@ -27,9 +27,6 @@ app.use('/api/catalogo', catalogoRoutes);
 app.use('/api/usuarios', usuariosRoutes);
 app.use('/api/compras', comprasRoutes);
 
-// Vue y la API comparten el mismo servidor HTTP.
-app.use(express.static(fileURLToPath(new URL('../../client/dist/', import.meta.url))));
-
 // Ruta para el manejador de errores
 app.use((req, res) => res.status(404).json({ mensaje: 'Ruta no encontrada' }));
 app.use(manejadorErrores);
