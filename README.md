@@ -91,106 +91,83 @@ This repository is for educational purposes only. Feel free to use and modify th
 
 # Preparar dependencias de Node.js
 
-Ejecuta cada bloque desde la raíz del repositorio. El cliente y el servidor tienen dependencias independientes: Vue/Vite solo van en `juego/client/`; Express/Mongoose solo van en `juego/server/`.
-
-El manifiesto del cliente todavía es un placeholder vacío y debe inicializarse una sola vez. El manifiesto del servidor ya está configurado; no lo borres ni vuelvas a inicializar.
-
-## Cliente Vue
-
-```bash
-cd juego/client
-rm package.json package-lock.json
-npm init -y
-npm install vue vue-router axios
-npm install -D vite @vitejs/plugin-vue
-```
-
-## Después de clonar el repositorio
-
-El archivo `.gitignore` excluye `node_modules/`, así que GitHub no guardará ni descargará esas carpetas. Sí deben incluirse en el repositorio los `package.json` y `package-lock.json` generados; el lockfile permite que npm reproduzca las versiones instaladas.
-
-Una vez que el manifiesto y lockfile del cliente estén inicializados y subidos al repositorio, y con los del servidor incluidos, cada persona que clone el proyecto solo necesita reinstalar los paquetes desde cada carpeta:
-
-```bash
-cd juego/client
-npm ci
-```
-
-Desde la raíz del repositorio, repetir en otra terminal o después de volver a la raíz:
+Se requiere Node.js 20.19.0 o posterior. Cliente y servidor usan dependencias separadas, cada uno con su propio `package.json` y `package-lock.json`. Después de clonar el repositorio, desde su raíz instala las dependencias en **ambos directorios**:
 
 ```bash
 cd juego/server
 npm ci
-```
-
-No es necesario repetir `npm init` ni los comandos `npm install paquete...` al clonar si los manifiestos y lockfiles están en Git. `npm ci` vuelve a crear `node_modules/` a partir del `package-lock.json`.
-
-## Configurar y ejecutar el servidor
-
-El servidor usa Express, Mongoose y dotenv; nodemon se usa para desarrollo. Desde la raíz del repositorio, en Fedora/Linux o Windows:
-
-```bash
-cd juego/server
+cd ../client
 npm ci
 ```
 
-Se requiere Node.js 20.19.0 o posterior. Comprueba la versión instalada con `node --version`.
+En Windows PowerShell los mismos comandos `cd` y `npm ci` funcionan. No ejecutes `npm init` ni vuelvas a instalar paquetes individuales: los manifiestos y lockfiles ya están preparados. `node_modules/` está ignorado por Git y se genera localmente con `npm ci`.
 
-Copia `.env.example` como `.env` dentro de `juego/server/`. En Fedora/Linux:
+## Preparar MongoDB (una vez por base local)
 
-```bash
-cp .env.example .env
-```
-
-En Windows PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Edita `MONGODB_URI` en `.env` si MongoDB requiere autenticación o usa otra dirección. No subas `.env` a GitHub; `.gitignore` ya lo excluye. Con MongoDB ejecutándose y la base `bd_juego` inicializada, inicia el servidor desde `juego/server/`:
-
-```bash
-npm run dev
-```
-
-La API solo empieza a escuchar después de conectarse a MongoDB. Para comprobar que está activa, abre `http://localhost:3000/api/health`; debe responder `{"estado":"ok"}`. Para iniciar sin Nodemon, ejecuta `npm start`.
-
-## Inicializar `bd_juego` y cargar datos de prueba
-
-La estructura, los validadores, los índices y los datos iniciales están definidos en `juego/bd/bd.mongodb.js`. El script crea la base `bd_juego` con las colecciones `personajesCatalogo`, `armas`, `accesorios` y `usuarios`, e inserta un catálogo inicial y un jugador con saldo de 1500. `juego/bd/inserciones.mongodb.js` agrega ejemplos adicionales de pistola, rifle, granada, malla, chaleco, gorra y lentes. Los nombres, costos y potencias son datos demostrativos que el equipo puede ajustar.
-
-El archivo usa comandos de `mongosh` y no depende del sistema operativo. En Fedora/Linux o Windows, asegúrate de que:
-
-1. MongoDB esté ejecutándose y el puerto `27017` del contenedor esté publicado en la computadora (por ejemplo, `-p 27017:27017`).
-2. `mongosh` esté instalado en la computadora.
-3. La terminal esté ubicada en la raíz del repositorio.
-
-Ejecuta el mismo comando en ambos sistemas:
+Inicia MongoDB o tu contenedor Docker y publica el puerto `27017` de MongoDB en la computadora. La URI de desarrollo predeterminada del servidor es `mongodb://127.0.0.1:27017/bd_juego`. Instala `mongosh` en la computadora y ejecuta estos comandos desde la **raíz del repositorio**, primero el inicializador y luego las inserciones complementarias:
 
 ```bash
 mongosh "mongodb://localhost:27017" --file "juego/bd/bd.mongodb.js"
-```
-
-Después de ejecutar el inicializador una vez, ejecuta el script adicional para completar los catálogos:
-
-```bash
 mongosh "mongodb://localhost:27017" --file "juego/bd/inserciones.mongodb.js"
 ```
 
-Si MongoDB requiere autenticación, usa el usuario y la base de autenticación de tu instalación (no agregues credenciales al repositorio). `mongosh` solicitará la contraseña:
+El primero crea las colecciones, validadores, índices y datos iniciales; el segundo agrega ejemplos de pistola, rifle, granada, malla, chaleco, gorra y lentes. Ejecútalos solo una vez en una base vacía; no borran ni reinician información. Si MongoDB usa autenticación, añade `--username USUARIO --password --authenticationDatabase admin` al comando; `mongosh` pedirá la contraseña.
 
-```bash
-mongosh "mongodb://localhost:27017" --username USUARIO --password --authenticationDatabase admin --file "juego/bd/bd.mongodb.js"
-```
+## Probar la aplicación
 
-Si usa autenticación, ejecuta también el archivo adicional con las mismas opciones, reemplazando el nombre del archivo:
+1. Confirma la versión de Node.js desde cualquier directorio:
 
-```bash
-mongosh "mongodb://localhost:27017" --username USUARIO --password --authenticationDatabase admin --file "juego/bd/inserciones.mongodb.js"
-```
+   ```bash
+   node --version
+   ```
 
-Ejecuta ambos scripts **una sola vez y en ese orden** sobre una base vacía. El inicializador falla si las colecciones ya existen; el script adicional falla si intenta insertar nombres ya presentes por los índices únicos. Ninguno borra ni reinicia datos. Cada integrante con una instancia limpia debe ejecutar ambos para crear su base local. Para validar el resultado, en `mongosh` ejecuta `use('bd_juego')` y después `show collections`.
+2. Si todavía no existe `juego/server/.env`, desde la raíz del repositorio copia `juego/server/.env.example` a `juego/server/.env`. Conserva el `.env` local que ya tengas. En Fedora/Linux:
+
+   ```bash
+   cp juego/server/.env.example juego/server/.env
+   ```
+
+   En Windows PowerShell:
+
+   ```powershell
+   Copy-Item juego/server/.env.example juego/server/.env
+   ```
+
+   Edita `MONGODB_URI` si tu instancia necesita otra URI o autenticación. No subas `.env` a GitHub; está excluido por `.gitignore`.
+
+3. Abre una terminal en la raíz del repositorio, inicia el **backend** y déjalo ejecutándose:
+
+   ```bash
+   cd juego/server
+   npm run dev
+   ```
+
+   Debe mostrar que conectó con MongoDB y escucha en el puerto `3000`.
+
+4. Abre una **segunda terminal** en la raíz del repositorio, inicia el **frontend** y déjalo ejecutándose:
+
+   ```bash
+   cd juego/client
+   npm run dev
+   ```
+
+   Abre en el navegador la dirección que Vite muestra (normalmente `http://127.0.0.1:5173`). Vite reenvía las peticiones `/api` al servidor local.
+
+5. Comprueba la API desde el navegador en `http://localhost:3000/api/health`; debe responder `{"estado":"ok"}`. En Linux también puedes probar desde una terminal:
+
+   ```bash
+   curl http://localhost:3000/api/health
+   ```
+
+   En Windows PowerShell:
+
+   ```powershell
+   Invoke-RestMethod http://localhost:3000/api/health
+   ```
+
+6. En la aplicación, prueba consultar los personajes, adquirir uno, comprar equipo para él, vender un artículo, eliminar el personaje, revisar compras por fecha y probar las dos consultas adicionales. En Catálogos, prueba crear, editar y eliminar un personaje, arma y accesorio.
+
+Para detener cada proceso, pulsa `Ctrl+C` en su terminal. Si no abre o no carga datos, comprueba primero que MongoDB sigue activo, que la base se inicializó, que `MONGODB_URI` apunta a ese servicio y que ambas terminales siguen ejecutando los procesos.
 
 
 ------------

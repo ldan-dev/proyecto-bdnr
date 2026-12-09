@@ -32,7 +32,7 @@ export const listar = async (req, res) => {
     const {ordenarPor} = req.query; // reordenar dependiendo la petición
 
     // En caso de no encontrar el usuario
-    const usuario = await Usuario.findById(usuarioId).select('Saldo personajes')
+    const usuario = await Usuario.findById(usuarioId).select('saldo personajes')
     if(!usuario)
         return noEncontrado(res);
 
@@ -61,7 +61,7 @@ export const obtener = async (req, res) => {
         {'personajes.$' : 1 } // devolver solo la coincidencia
     );
 
-    if (!usuario || !usuario.personaje.length) // En caso de que no exista o sea un arreglo vacio
+    if (!usuario || !usuario.personajes.length) // En caso de que no exista o sea un arreglo vacio
         return noEncontrado(res);
 
     res.json(calcularPotencias(usuario.personajes[0]));
