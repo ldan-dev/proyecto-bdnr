@@ -7,6 +7,7 @@ import express from 'express';
 import { connectDB } from './config/db.js';
 import catalogoRoutes from './routes/catalogo.routes.js';
 import usuariosRoutes from './routes/usuarios.routes.js';
+import comprasRoutes from './routes/compras.routes.js';
 import {manejadorErrores} from './middlewares/errorHandler.js';
 
 dotenv.config();
@@ -23,6 +24,7 @@ app.get('/api/health', (req, res) => {
 // Rutas API
 app.use('/api/catalogo', catalogoRoutes);
 app.use('/api/usuarios', usuariosRoutes);
+app.use('/api/compras', comprasRoutes);
 
 // Ruta para el manejador de errores
 app.use((req, res) => res.status(404).json({ mensaje: 'Ruta no encontrada' }));
