@@ -13,6 +13,11 @@ export function manejadorErrores(err, req, res, next){
     if (err.code == 121){
         return res.status(400).json({mensaje: 'El documento no cumple con el esquema de MongoDB'});
     }
+    if (err.code === 13 || err.codeName === 'Unauthorized'){
+        return res.status(503).json({
+            mensaje: 'MongoDB no autorizó la operación. Revisa las credenciales y authSource de MONGODB_URI en juego/server/.env.'
+        });
+    }
     console.error(err);
     res.status(500).json({mensaje: 'Error interno del servidor'});
 }

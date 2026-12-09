@@ -1,6 +1,6 @@
 <script setup>
 import { ref, onMounted } from 'vue'
-import { api } from './services/app'
+import { api, mensajeError } from './services/app'
 import Catalogos from './views/CatalogosView.vue'
 import Personajes from './views/PersonajesView.vue'
 import Compras from './views/ComprasView.vue'
@@ -32,7 +32,7 @@ async function ejecutar(ruta, metodo, datos) {
       mensaje.value = resultado.mensaje || 'Cambios guardados.'
     }
     await cargar()
-  } catch (error) { mensaje.value += ' ' + error.message }
+  } catch (error) { mensaje.value = mensajeError(error) }
   finally { ocupado.value = false }
 }
 onMounted(() => ejecutar())

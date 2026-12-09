@@ -111,7 +111,7 @@ mongosh "mongodb://localhost:27017" --file "juego/bd/bd.mongodb.js"
 mongosh "mongodb://localhost:27017" --file "juego/bd/inserciones.mongodb.js"
 ```
 
-El primero crea las colecciones, validadores, índices y datos iniciales; el segundo agrega ejemplos de pistola, rifle, granada, malla, chaleco, gorra y lentes. Ejecútalos solo una vez en una base vacía; no borran ni reinician información. Si MongoDB usa autenticación, añade `--username USUARIO --password --authenticationDatabase admin` al comando; `mongosh` pedirá la contraseña.
+`juego/bd/bd.mongodb.js` define las colecciones y validadores; cada índice aparece inmediatamente después de la definición de su colección, siguiendo el formato de los ejemplos de clase. Este archivo no inserta documentos. Todas las inserciones iniciales están separadas en `juego/bd/inserciones.mongodb.js`, que agrega los personajes, armas, accesorios y el jugador con saldo de 1500. Ejecuta los scripts una sola vez y en ese orden en una base vacía; no borran ni reinician información. Si MongoDB usa autenticación, añade `--username USUARIO --password --authenticationDatabase admin` al comando; `mongosh` pedirá la contraseña.
 
 ## Probar la aplicación
 
@@ -133,7 +133,15 @@ El primero crea las colecciones, validadores, índices y datos iniciales; el seg
    Copy-Item juego/server/.env.example juego/server/.env
    ```
 
-   Edita `MONGODB_URI` si tu instancia necesita otra URI o autenticación. No subas `.env` a GitHub; está excluido por `.gitignore`.
+   Edita `MONGODB_URI` si tu instancia necesita otra URI. Si MongoDB en Docker tiene autenticación habilitada, usa el usuario y la contraseña configurados para ese contenedor, por ejemplo:
+
+   ```text
+   mongodb://USUARIO:CONTRASENA@127.0.0.1:27017/bd_juego?authSource=admin
+   ```
+
+   Sustituye `USUARIO` y `CONTRASENA` por los valores locales; si la contraseña contiene caracteres reservados de URI, codifícalos (por ejemplo, `@` como `%40`). `authSource=admin` aplica si el usuario se creó en `admin`; usa la base de autenticación donde realmente fue creado. No compartas ni subas `.env` a GitHub; está excluido por `.gitignore`.
+
+   La respuesta `MongoDB no autorizó la operación` indica que el servidor Node conectó al contenedor, pero las credenciales o `authSource` no son válidos o no tienen permiso sobre `bd_juego`. Reinicia el backend tras cambiar `.env`.
 
 3. Abre una terminal en la raíz del repositorio, inicia el **backend** y déjalo ejecutándose:
 
